@@ -1,0 +1,78 @@
+# Vilaine Cycles - WooCommerce shop, rebuilt from this repository.
+# Secrets come from .env (not in Git): run scripts/init-env.sh once to create it.
+#   docker compose up -d                 -> db + wordpress + mailpit
+#   docker compose run --rm cli wp ...   -> WP-CLI on the same files and database
+name: vilaine-cycles
+
+x-wp-env: &wp-env
+  WORDPRESS_DB_HOST: db
+  WORDPRESS_DB_NAME: ${DB_NAME:-boutique}
+  WORDPRESS_DB_USER: ${DB_USER:-boutique}
+  WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:?run scripts/init-env.sh to create .env}
+  WORDPRESS_CONFIG_EXTRA: |
+    define('WP_ENVIRONMENT_TYPE', 'local');
+    define('DISALLOW_FILE_EDIT', true);
+    define('SMTP_HOST', 'mailpit');
+    define('SMTP_PORT', 1025);
+
+x-wp-volumes: &wp-volumes
+  - wp_data:/var/www/html
+  - ./theme:/var/www/html/wp-content/themes/vilaine-cycles
+  - ./mu-plugins:/var/www/html/wp-content/mu-plugins
+
+services:
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:-boutique}
+      MARIADB_USER: ${DB_USER:-boutique}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?run scripts/init-env.sh to create .env}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?run scripts/init-env.sh to create .env}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  wordpress:
+    image: wordpress:php8.3-apache
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${WP_PORT:-8080}:80"
+    environment: *wp-env
+    volumes: *wp-volumes
+
+  cli:
+    image: wordpress:cli-php8.3
+    profiles: ["tools"]
+    user: "33:33"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      <<: *wp-env
+      WP_CLI_CACHE_DIR: /tmp/wp-cli-cache
+      STRIPE_TEST_PUBLISHABLE_KEY: ${STRIPE_TEST_PUBLISHABLE_KEY:-}
+      STRIPE_TEST_SECRET_KEY: ${STRIPE_TEST_SECRET_KEY:-}
+    volumes:
+      - wp_data:/var/www/html
+      - ./theme:/var/www/html/wp-content/themes/vilaine-cycles
+      - ./mu-plugins:/var/www/html/wp-content/mu-plugins
+      - ./sauvegardes:/sauvegardes
+      - ./scripts:/scripts:ro
+
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "${MAILPIT_PORT:-8025}:8025"
+
+volumes:
+  db_data:
+  wp_data:
