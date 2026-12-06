@@ -1,0 +1,249 @@
+{
+  "info": {
+    "name": "Boutique WooCommerce - Store API",
+    "description": "Requêtes du cours CMS et e-commerce. Lancer dans l'ordre : le jeton du panier (Cart-Token) est mémorisé automatiquement dans la variable de collection cartToken.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "cartToken",
+      "value": ""
+    },
+    {
+      "key": "productId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Liste des produits",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+              "const p = pm.response.json().find(x => x.type === 'simple');",
+              "if (p) pm.collectionVariables.set('productId', p.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/wp-json/wc/store/v1/products?per_page=10",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "wp-json",
+            "wc",
+            "store",
+            "v1",
+            "products"
+          ],
+          "query": [
+            {
+              "key": "per_page",
+              "value": "10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "2. Panier (obtenir le Cart-Token)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('En-tête Cart-Token présent', () => pm.response.to.have.header('Cart-Token'));",
+              "pm.collectionVariables.set('cartToken', pm.response.headers.get('Cart-Token'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/wp-json/wc/store/v1/cart",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "wp-json",
+            "wc",
+            "store",
+            "v1",
+            "cart"
+          ]
+        }
+      }
+    },
+    {
+      "name": "3. Ajouter au panier",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 201', () => pm.response.to.have.status(201));",
+              "if (pm.response.headers.get('Cart-Token')) pm.collectionVariables.set('cartToken', pm.response.headers.get('Cart-Token'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cart-Token",
+            "value": "{{cartToken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": {{productId}},\n  \"quantity\": 2\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/wp-json/wc/store/v1/cart/add-item",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "wp-json",
+            "wc",
+            "store",
+            "v1",
+            "cart",
+            "add-item"
+          ]
+        }
+      }
+    },
+    {
+      "name": "4. Panier (avec le jeton)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Deux articles dans le panier', () => pm.expect(pm.response.json().items_count).to.eql(2));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cart-Token",
+            "value": "{{cartToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/wp-json/wc/store/v1/cart",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "wp-json",
+            "wc",
+            "store",
+            "v1",
+            "cart"
+          ]
+        }
+      }
+    },
+    {
+      "name": "5. Commande (paiement à la livraison)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cart-Token",
+            "value": "{{cartToken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"billing_address\": { \"first_name\": \"Camille\", \"last_name\": \"Martin\", \"address_1\": \"8 rue Réaumur\", \"city\": \"Paris\", \"postcode\": \"75002\", \"country\": \"FR\", \"email\": \"test@kalisso.com\", \"phone\": \"0100000000\" },\n  \"shipping_address\": { \"first_name\": \"Camille\", \"last_name\": \"Martin\", \"address_1\": \"8 rue Réaumur\", \"city\": \"Paris\", \"postcode\": \"75002\", \"country\": \"FR\" },\n  \"payment_method\": \"cod\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/wp-json/wc/store/v1/checkout",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "wp-json",
+            "wc",
+            "store",
+            "v1",
+            "checkout"
+          ]
+        }
+      }
+    },
+    {
+      "name": "6. API REST à clés (doit répondre 401 sans clé)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Refusé sans clé', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/wp-json/wc/v3/orders",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "wp-json",
+            "wc",
+            "v3",
+            "orders"
+          ]
+        }
+      }
+    }
+  ]
+}
