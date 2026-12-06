@@ -1,0 +1,24 @@
+# Secrets: real values live in .env only (see .env.example for the names)
+.env
+.env.*
+!.env.example
+
+# Course material provided by the teacher, not produced by the group
+Spec/
+
+# WordPress core, third-party plugins and uploads are reinstalled, never versioned
+# (they live in the Docker volume wp_data, not in this repository)
+wordpress/
+wp-content/
+
+# Backups: only the demonstration backup is versioned
+sauvegardes/*
+!sauvegardes/.gitkeep
+!sauvegardes/demo/
+
+# Tooling
+node_modules/
+newman/
+*.log
+.DS_Store
+Thumbs.db
