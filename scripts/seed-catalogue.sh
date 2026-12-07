@@ -297,4 +297,42 @@ product AT-CREV --name="Forfait réparation de crevaison" --type=simple --virtua
   --description="<p>Le forfait couvre le remplacement de la chambre à air d'une roue.</p>
 <ul><li>Démontage et remontage de la roue</li><li>Chambre à air neuve fournie</li><li>Contrôle du pneu et de la jante</li></ul>"
 
-log "Done: ${#PRODUCT[@]} products in 3 categories (shop page: wp option get woocommerce_shop_page_id)"
+log "Rental setup: demonstration half-day/day rates and the rental page"
+wpm eval '
+$rates = [
+  "VC-VILLE-001" => ["20.00", "150.00"],
+  "VC-VTC-001" => ["25.00", "250.00"],
+  "VC-VAE-001" => ["40.00", "500.00"],
+  "VC-ROUTE-001" => ["35.00", "400.00"],
+  "VC-ENF-001" => ["15.00", "100.00"],
+];
+foreach ($rates as $sku => [$day_rate, $deposit]) {
+  $id = wc_get_product_id_by_sku($sku);
+  if (!$id) { WP_CLI::error("rental product not found for SKU " . $sku); }
+  update_post_meta($id, "_vilaine_rental_enabled", "yes");
+  update_post_meta($id, "_vilaine_rental_day_rate", $day_rate);
+  update_post_meta($id, "_vilaine_rental_deposit", $deposit);
+  echo "  rental enabled for " . $sku . " (" . $day_rate . " / day, " . $deposit . " deposit)\n";
+}
+
+$page_id = (int) get_option("vilaine_rentals_page_id");
+$page = $page_id ? get_post($page_id) : null;
+if (!$page || "trash" === $page->post_status) {
+  $candidate = get_page_by_path("location");
+  $page = $candidate && has_shortcode($candidate->post_content, "vilaine_rentals") ? $candidate : null;
+}
+$page_data = [
+  "post_type" => "page",
+  "post_status" => "publish",
+  "post_title" => "Location de vélos",
+  "post_name" => "location",
+  "post_content" => "[vilaine_rentals]",
+];
+if ($page) { $page_data["ID"] = $page->ID; }
+$page_id = wp_insert_post($page_data, true);
+if (is_wp_error($page_id)) { WP_CLI::error($page_id->get_error_message()); }
+update_option("vilaine_rentals_page_id", (int) $page_id);
+echo "  rental page ready: " . get_permalink($page_id) . "\n";
+'
+
+log "Done: ${#PRODUCT[@]} products in 3 categories, including bicycle rentals"
