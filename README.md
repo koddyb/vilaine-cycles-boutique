@@ -26,6 +26,12 @@ Le thème WooCommerce du magasin se trouve dans [`Frontend/`](Frontend/). Il est
 
 Tabula Ecommerce est une extension WordPress, et non un thème. Le frontend reprend l'organisation de boutique (bannière, catégories, sélection de produits et réassurance) dans un thème autonome, en respectant la charte Vilaine Cycles et le catalogue WooCommerce du dépôt.
 
+## Vente et location
+
+Le must-use plugin `mu-plugins/vilaine-rentals.php` ajoute la réservation des vélos par demi-journée (9 h–13 h ou 14 h–18 h) ou journée complète (9 h–18 h), avec contrôle des disponibilités. Le script `scripts/seed-catalogue.sh` active la location sur les vélos de démonstration et crée la page `/location/`.
+
+Les tarifs et cautions sont des valeurs de démonstration modifiables dans les champs de location des produits. La caution est facturée avec la commande, puis remboursée manuellement après le retour du vélo. Les locations sont séparées des achats, sans livraison, et exigent Stripe configuré en mode test par `scripts/setup-vente.sh`. Les clés restent dans `.env` et ne doivent jamais être ajoutées au dépôt.
+
 ## Reconstruire depuis une sauvegarde
 
 ```sh
@@ -79,7 +85,13 @@ Ce `401` est une bonne nouvelle : la REST API `wc/v3` donne accès aux commandes
 
 ## Sauvegarde
 
-> TODO (T-006) : tâche cron nocturne, stockage distant, comparaison avec UpdraftPlus.
+La sauvegarde manuelle `scripts/sauvegarde.sh` exporte la base et les médias vers `sauvegardes/`. Pour la lancer chaque nuit sur un hôte Linux avec Docker Compose, `flock` (util-linux) et le dépôt accessible :
+
+```cron
+15 2 * * * /chemin/absolu/vilaine-cycles-boutique/scripts/sauvegarde-planifiee.sh >> /chemin/absolu/vilaine-cycles-boutique/sauvegardes/cron.log 2>&1
+```
+
+Le wrapper empêche deux sauvegardes planifiées de se chevaucher et renvoie les erreurs du script de sauvegarde. Vérifiez régulièrement `sauvegardes/cron.log` et testez une restauration. Les copies restent locales : configurez un stockage hors site avant de considérer la stratégie résiliente. La comparaison avec UpdraftPlus reste à documenter (T-006).
 
 ## Sécurité
 
