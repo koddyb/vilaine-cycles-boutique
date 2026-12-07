@@ -38,7 +38,7 @@ load_media() {
   out="$(wpm eval 'foreach (get_posts(["post_type" => "attachment", "post_status" => "inherit", "numberposts" => -1, "meta_key" => "_vilaine_image_key", "fields" => "ids"]) as $id) { echo get_post_meta($id, "_vilaine_image_key", true), " ", $id, " ", get_post_meta($id, "_vilaine_image_sha", true) ?: "none", "\n"; }')" \
     || die "cannot list the catalogue images"
   while read -r k id sha; do
-    [ -n "${k:-}" ] && { MEDIA[$k]=$id; MEDIA_SHA[$k]=${sha:-none}; }
+    [ -z "${k:-}" ] || { MEDIA[$k]=$id; MEDIA_SHA[$k]=${sha:-none}; }
   done <<<"$out"
 }
 
@@ -113,7 +113,7 @@ load_products() {
   out="$(wpm wc product list --status=any --per_page=100 --fields=sku,id --format=json "${U[@]}" | jq -r '.[] | select(.sku != "") | "\(.sku) \(.id)"')" \
     || die "cannot list products"
   while read -r sku id; do
-    [ -n "${sku:-}" ] && PRODUCT[$sku]=$id
+    [ -z "${sku:-}" ] || PRODUCT[$sku]=$id
   done <<<"$out"
 }
 
@@ -140,7 +140,7 @@ load_variations() {
   out="$(wpm wc product_variation list "${PRODUCT[$1]}" --per_page=100 --fields=sku,id --format=json "${U[@]}" | jq -r '.[] | select(.sku != "") | "\(.sku) \(.id)"')" \
     || die "cannot list variations of $1"
   while read -r sku id; do
-    [ -n "${sku:-}" ] && VARIATION[$sku]=$id
+    [ -z "${sku:-}" ] || VARIATION[$sku]=$id
   done <<<"$out"
 }
 
