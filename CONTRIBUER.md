@@ -65,7 +65,7 @@ Inscrivez votre prénom dans la case « Qui » (par une PR sur ce fichier ou en 
 
 ### T-004 — Commande de test de bout en bout
 
-- **Qui : ____**
+- Réalisateur: Adalbert MBOUDOU
 - **Objectif** : prouver qu'un client peut acheter : fiche produit → panier → commande payée par virement → e-mail de confirmation reçu.
 - **Partie du sujet** : vente / commande de test.
 - **Critères vérifiables** :
