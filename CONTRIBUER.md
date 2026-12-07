@@ -32,6 +32,7 @@ scripts/setup-vente.sh       # TVA, livraison, paiements, code promo, pages lég
 
 - `scripts/init-env.sh` ne remplace jamais un `.env` existant. Il remplit `DB_PASSWORD`, `DB_ROOT_PASSWORD`, `WP_ADMIN_USER` et `WP_ADMIN_PASSWORD`. Votre mot de passe administrateur se trouve dans `.env`, sous `WP_ADMIN_PASSWORD`.
 - `scripts/install.sh` démarre lui-même la stack. Les deux scripts suivants, non : la stack doit déjà tourner (`docker compose up -d`) et WordPress doit être installé.
+- Installation antérieure à ce changement : après `docker compose up -d`, lancez une fois `docker compose run --rm -T cli wp theme activate vilaine-cycles-classique`.
 - Les quatre scripts sont rejouables : les relancer met à jour sans créer de doublon.
 
 ### Clés Stripe de test
@@ -62,7 +63,7 @@ STRIPE_TEST_SECRET_KEY=...
 
 ## 2. Tâches à prendre
 
-Inscrivez votre prénom dans la case « Qui » (par une PR sur ce fichier ou en le signalant au groupe) avant de commencer. Le **thème (T-007)** est pris en charge par le responsable du dépôt : ne le prenez pas.
+Inscrivez votre prénom dans la case « Qui » (par une PR sur ce fichier ou en le signalant au groupe) avant de commencer. Le **thème en blocs (T-007, dossier `theme/`)** est pris en charge par le responsable du dépôt : ne le prenez pas. Le thème classique actif (`Frontend/`, monté comme `vilaine-cycles-classique`) est une contribution déjà intégrée.
 
 ### T-004 — Commande de test de bout en bout
 

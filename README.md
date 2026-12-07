@@ -10,6 +10,7 @@ Prérequis : Docker avec Docker Compose v2, `openssl`.
 ```sh
 scripts/init-env.sh        # crée .env avec des mots de passe aléatoires (jamais versionné)
 scripts/install.sh         # première installation : WordPress fr_FR, WooCommerce, réglages France/EUR
+scripts/setup-pages.sh     # pages en français (Boutique, Panier…), atelier, magasin, livraison et retours
 ```
 
 | Service | Adresse |
@@ -41,7 +42,20 @@ Le récepteur vérifie la signature HMAC WooCommerce et affiche la charge JSON r
 
 ## Thème Vilaine Cycles
 
-Le thème WooCommerce du magasin se trouve dans [`Frontend/`](Frontend/). Il est monté dans le conteneur comme `wp-content/themes/vilaine-cycles` et activé automatiquement par `scripts/install.sh` et `scripts/restauration.sh`. Il utilise les modèles natifs de WordPress et WooCommerce ; aucun constructeur de page n'est requis.
+Le thème actif de la boutique est une **contribution de leo2Teuk** : un thème WordPress classique (PHP), dans [`Frontend/`](Frontend/). Il est monté dans le conteneur comme `wp-content/themes/vilaine-cycles-classique` (« Vilaine Cycles Classique » dans l'administration) et activé automatiquement par `scripts/install.sh` et `scripts/restauration.sh`. Il utilise les modèles natifs de WordPress et WooCommerce ; aucun constructeur de page n'est requis. Son pied de page relie les mentions légales, les CGV et la politique de confidentialité créées par `scripts/setup-vente.sh`.
+
+Le dossier [`theme/`](theme/) est monté comme `wp-content/themes/vilaine-cycles` : il est réservé au thème enfant en blocs de Twenty Twenty-Five (T-007), dont le parent est installé par `scripts/install.sh` sans être activé.
+
+Écart assumé : la partie 2 du sujet demande un thème en blocs (enfant de Twenty Twenty-Five, réglé dans l'éditeur de site). Le thème actif est un thème classique en PHP, contribution de leo2Teuk ; le thème en blocs est prévu dans `theme/` (T-007), qui ne contient encore aucun thème. Tant que `theme/` est vide, l'administration liste un thème cassé « vilaine-cycles » : c'est attendu.
+
+Installation antérieure à ce changement : après `docker compose up -d`, lancez une fois `docker compose run --rm -T cli wp theme activate vilaine-cycles-classique`.
+
+Pour basculer d'un thème à l'autre (le second seulement quand `theme/` contient un thème) :
+
+```sh
+docker compose run --rm -T cli wp theme activate vilaine-cycles-classique   # thème classique (Frontend/)
+docker compose run --rm -T cli wp theme activate vilaine-cycles             # thème en blocs (theme/)
+```
 
 Tabula Ecommerce est une extension WordPress, et non un thème. Le frontend reprend l'organisation de boutique (bannière, catégories, sélection de produits et réassurance) dans un thème autonome, en respectant la charte Vilaine Cycles et le catalogue WooCommerce du dépôt.
 

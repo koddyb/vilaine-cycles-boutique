@@ -21,7 +21,10 @@ log "Language, plugins and theme"
 wp language core install fr_FR --activate
 wp plugin install woocommerce create-block-theme --activate
 wp language plugin install woocommerce fr_FR || true
-wp theme activate vilaine-cycles
+# Parent of the future block child theme (theme/, T-007): installed, not activated.
+wp theme is-installed twentytwentyfive || wp theme install twentytwentyfive
+# Active theme: the contributor's classic theme (Frontend/).
+wp theme activate vilaine-cycles-classique
 wp plugin delete hello akismet >/dev/null 2>&1 || true
 
 log "Site settings"
