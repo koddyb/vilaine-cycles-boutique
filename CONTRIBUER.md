@@ -108,7 +108,7 @@ Inscrivez votre prénom dans la case « Qui » (par une PR sur ce fichier ou en 
 
 ### T-009 — README final
 
-- **Qui : ____**
+- **Qui : Antoine**
 - **Objectif** : terminer le README rendu avec le projet.
 - **Partie du sujet** : documentation et rendu.
 - **Critères vérifiables** :
