@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 64" width="300" height="64" role="img" aria-labelledby="vc-logo-title">
+  <title id="vc-logo-title">Vilaine Cycles</title>
+  <!-- Pictogram: bicycle above a river wave. Transparent background. -->
+  <g fill="none" stroke="#1E3A4C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="16" cy="36" r="10"/>
+    <circle cx="48" cy="36" r="10"/>
+    <path d="M16 36 L30 36 L25 21 Z M25 21 L43 21 L30 36 M43 21 L48 36"/>
+  </g>
+  <path d="M21 19 L29 19" stroke="#F2994A" stroke-width="4" stroke-linecap="round"/>
+  <path d="M6 54 Q13 49 20 54 T34 54 T48 54 T62 54" fill="none" stroke="#3A7D6B" stroke-width="4" stroke-linecap="round"/>
+  <!-- Wordmark: Barlow Condensed with generic condensed fallbacks. -->
+  <text x="74" y="45" textLength="220" lengthAdjust="spacingAndGlyphs" fill="#1E3A4C" font-family="'Barlow Condensed', 'Arial Narrow', 'Roboto Condensed', sans-serif" font-size="34" font-weight="700" letter-spacing="1">VILAINE <tspan fill="#3A7D6B">CYCLES</tspan></text>
+</svg>

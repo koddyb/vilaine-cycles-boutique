@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="vc-icon-title">
+  <title id="vc-icon-title">Vilaine Cycles</title>
+  <rect x="0" y="0" width="64" height="64" rx="12" fill="#FAF8F4"/>
+  <g fill="none" stroke="#1E3A4C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="16" cy="36" r="10"/>
+    <circle cx="48" cy="36" r="10"/>
+    <path d="M16 36 L30 36 L25 21 Z M25 21 L43 21 L30 36 M43 21 L48 36"/>
+  </g>
+  <path d="M21 19 L29 19" stroke="#F2994A" stroke-width="4" stroke-linecap="round"/>
+  <path d="M6 54 Q13 49 20 54 T34 54 T48 54 T62 54" fill="none" stroke="#3A7D6B" stroke-width="4" stroke-linecap="round"/>
+</svg>
