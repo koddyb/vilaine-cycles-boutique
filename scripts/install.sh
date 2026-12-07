@@ -21,8 +21,7 @@ log "Language, plugins and theme"
 wp language core install fr_FR --activate
 wp plugin install woocommerce create-block-theme --activate
 wp language plugin install woocommerce fr_FR || true
-wp theme install twentytwentyfive >/dev/null 2>&1 || true
-wp theme activate twentytwentyfive
+wp theme activate vilaine-cycles
 wp plugin delete hello akismet >/dev/null 2>&1 || true
 
 log "Site settings"
