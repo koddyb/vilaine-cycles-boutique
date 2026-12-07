@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Boutique WooCommerce - Store API",
-    "description": "Requêtes du cours CMS et e-commerce. Lancer dans l'ordre : le jeton du panier (Cart-Token) est mémorisé automatiquement dans la variable de collection cartToken.",
+    "description": "Requêtes du cours CMS et e-commerce (Vilaine Cycles, données fictives). Lancer dans l'ordre : le produit (productId), le jeton du panier (cartToken) et le numéro de commande (orderId) sont mémorisés automatiquement dans les variables de collection. Chaque passage crée une commande par virement « en attente ».",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -16,11 +16,15 @@
     {
       "key": "productId",
       "value": ""
+    },
+    {
+      "key": "orderId",
+      "value": ""
     }
   ],
   "item": [
     {
-      "name": "1. Liste des produits",
+      "name": "1. Liste des produits (prix en centimes)",
       "event": [
         {
           "listen": "test",
@@ -28,8 +32,28 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('Statut 200', () => pm.response.to.have.status(200));",
-              "const p = pm.response.json().find(x => x.type === 'simple');",
-              "if (p) pm.collectionVariables.set('productId', p.id);"
+              "const products = pm.response.json();",
+              "pm.test('Liste de produits non vide', () => pm.expect(products).to.be.an('array').that.is.not.empty);",
+              "pm.test('Prix en centimes (currency_minor_unit = 2, price entier en chaîne)', () => {",
+              "  products.forEach(p => {",
+              "    pm.expect(p.prices).to.have.property('currency_minor_unit', 2);",
+              "    pm.expect(p.prices.price).to.be.a('string').and.match(/^\\d+$/);",
+              "  });",
+              "});",
+              "// Pick the cheapest simple, in-stock accessory (fallback: any simple in-stock product).",
+              "const buyable = products.filter(p => p.type === 'simple' && p.is_in_stock && p.is_purchasable !== false);",
+              "const byPrice = (a, b) => parseInt(a.prices.price, 10) - parseInt(b.prices.price, 10);",
+              "const accessories = buyable.filter(p => (p.categories || []).some(c => c.slug === 'accessoires')).sort(byPrice);",
+              "const chosen = accessories[0] || buyable.sort(byPrice)[0];",
+              "pm.test('Produit simple en stock choisi', () => {",
+              "  pm.expect(chosen, 'aucun produit simple en stock').to.be.an('object');",
+              "  pm.expect(chosen.type).to.eql('simple');",
+              "  pm.expect(chosen.is_in_stock).to.be.true;",
+              "});",
+              "if (chosen) {",
+              "  pm.collectionVariables.set('productId', chosen.id);",
+              "  console.log('Produit choisi : #' + chosen.id + ' ' + chosen.name + ' (' + chosen.prices.price + ' centimes)');",
+              "}"
             ]
           }
         }
@@ -43,7 +67,7 @@
           }
         ],
         "url": {
-          "raw": "{{baseUrl}}/wp-json/wc/store/v1/products?per_page=10",
+          "raw": "{{baseUrl}}/wp-json/wc/store/v1/products?per_page=100",
           "host": [
             "{{baseUrl}}"
           ],
@@ -57,7 +81,7 @@
           "query": [
             {
               "key": "per_page",
-              "value": "10"
+              "value": "100"
             }
           ]
         }
@@ -71,8 +95,11 @@
           "script": {
             "type": "text/javascript",
             "exec": [
+              "pm.test('Statut 200', () => pm.response.to.have.status(200));",
               "pm.test('En-tête Cart-Token présent', () => pm.response.to.have.header('Cart-Token'));",
-              "pm.collectionVariables.set('cartToken', pm.response.headers.get('Cart-Token'));"
+              "const token = pm.response.headers.get('Cart-Token');",
+              "pm.test('Cart-Token non vide', () => pm.expect(token).to.be.a('string').and.not.empty);",
+              "pm.collectionVariables.set('cartToken', token);"
             ]
           }
         }
@@ -109,6 +136,14 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('Statut 201', () => pm.response.to.have.status(201));",
+              "pm.test('En-tête Cart-Token envoyé dans la requête', () => {",
+              "  pm.expect(pm.request.headers.has('Cart-Token')).to.be.true;",
+              "  pm.expect(pm.collectionVariables.get('cartToken')).to.be.a('string').and.not.empty;",
+              "});",
+              "pm.test('Le produit choisi est dans la réponse', () => {",
+              "  const id = Number(pm.collectionVariables.get('productId'));",
+              "  pm.expect(pm.response.json().items.map(i => i.id)).to.include(id);",
+              "});",
               "if (pm.response.headers.get('Cart-Token')) pm.collectionVariables.set('cartToken', pm.response.headers.get('Cart-Token'));"
             ]
           }
@@ -117,6 +152,10 @@
       "request": {
         "method": "POST",
         "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
           {
             "key": "Content-Type",
             "value": "application/json"
@@ -128,7 +167,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"id\": {{productId}},\n  \"quantity\": 2\n}"
+          "raw": "{\n  \"id\": {{productId}},\n  \"quantity\": 1\n}"
         },
         "url": {
           "raw": "{{baseUrl}}/wp-json/wc/store/v1/cart/add-item",
@@ -154,7 +193,15 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Deux articles dans le panier', () => pm.expect(pm.response.json().items_count).to.eql(2));"
+              "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+              "const cart = pm.response.json();",
+              "pm.test('Un article dans le panier', () => pm.expect(cart.items_count).to.eql(1));",
+              "pm.test('L\\'article est le produit choisi', () => {",
+              "  const id = Number(pm.collectionVariables.get('productId'));",
+              "  const item = cart.items.find(i => i.id === id);",
+              "  pm.expect(item, 'article absent du panier').to.be.an('object');",
+              "  pm.expect(item.quantity).to.eql(1);",
+              "});"
             ]
           }
         }
@@ -162,6 +209,10 @@
       "request": {
         "method": "GET",
         "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
           {
             "key": "Cart-Token",
             "value": "{{cartToken}}"
@@ -183,10 +234,33 @@
       }
     },
     {
-      "name": "5. Commande (paiement à la livraison)",
+      "name": "5. Commande (virement bancaire)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+              "const order = pm.response.json();",
+              "pm.test('Numéro de commande renvoyé', () => pm.expect(order.order_id).to.be.a('number').and.above(0));",
+              "pm.test('Statut en attente (virement)', () => pm.expect(order.status).to.eql('on-hold'));",
+              "pm.test('Paiement par virement', () => pm.expect(order.payment_method).to.eql('bacs'));",
+              "if (order.order_id) {",
+              "  pm.collectionVariables.set('orderId', order.order_id);",
+              "  console.log('Commande créée : #' + order.order_id + ' (' + order.status + ')');",
+              "}"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "POST",
         "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
           {
             "key": "Content-Type",
             "value": "application/json"
@@ -198,7 +272,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"billing_address\": { \"first_name\": \"Camille\", \"last_name\": \"Martin\", \"address_1\": \"8 rue Réaumur\", \"city\": \"Paris\", \"postcode\": \"75002\", \"country\": \"FR\", \"email\": \"test@kalisso.com\", \"phone\": \"0100000000\" },\n  \"shipping_address\": { \"first_name\": \"Camille\", \"last_name\": \"Martin\", \"address_1\": \"8 rue Réaumur\", \"city\": \"Paris\", \"postcode\": \"75002\", \"country\": \"FR\" },\n  \"payment_method\": \"cod\"\n}"
+          "raw": "{\n  \"billing_address\": {\n    \"first_name\": \"Camille\",\n    \"last_name\": \"Martin\",\n    \"address_1\": \"12 rue de la Monnaie\",\n    \"city\": \"Rennes\",\n    \"postcode\": \"35000\",\n    \"country\": \"FR\",\n    \"email\": \"camille.martin@exemple.test\",\n    \"phone\": \"0200000000\"\n  },\n  \"shipping_address\": {\n    \"first_name\": \"Camille\",\n    \"last_name\": \"Martin\",\n    \"address_1\": \"12 rue de la Monnaie\",\n    \"city\": \"Rennes\",\n    \"postcode\": \"35000\",\n    \"country\": \"FR\"\n  },\n  \"payment_method\": \"bacs\",\n  \"customer_note\": \"Commande de test Postman (données fictives).\"\n}"
         },
         "url": {
           "raw": "{{baseUrl}}/wp-json/wc/store/v1/checkout",
@@ -223,14 +297,20 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Refusé sans clé', () => pm.response.to.have.status(401));"
+              "pm.test('Refusé sans clé (401)', () => pm.response.to.have.status(401));",
+              "pm.test('Aucune commande divulguée', () => pm.expect(pm.response.json()).to.not.be.an('array'));"
             ]
           }
         }
       ],
       "request": {
         "method": "GET",
-        "header": [],
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
         "url": {
           "raw": "{{baseUrl}}/wp-json/wc/v3/orders",
           "host": [
