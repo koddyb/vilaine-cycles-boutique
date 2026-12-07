@@ -99,10 +99,16 @@ function vilaine_cycles_category_url( string $slug ): string {
 }
 
 function vilaine_cycles_primary_menu_fallback(): void {
+	$rentals_page_id = (int) get_option( 'vilaine_rentals_page_id' );
+	$rentals_url     = $rentals_page_id ? get_permalink( $rentals_page_id ) : home_url( '/location/' );
 	$items = array(
 		array(
 			'label' => __( 'Tous les vélos', 'vilaine-cycles' ),
 			'url'   => vilaine_cycles_category_url( 'velos' ),
+		),
+		array(
+			'label' => __( 'Location', 'vilaine-cycles' ),
+			'url'   => $rentals_url,
 		),
 		array(
 			'label' => __( 'Accessoires', 'vilaine-cycles' ),
