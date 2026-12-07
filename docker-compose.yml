@@ -17,7 +17,7 @@ x-wp-env: &wp-env
 
 x-wp-volumes: &wp-volumes
   - wp_data:/var/www/html
-  - ./theme:/var/www/html/wp-content/themes/vilaine-cycles
+  - ./Frontend:/var/www/html/wp-content/themes/vilaine-cycles
   - ./mu-plugins:/var/www/html/wp-content/mu-plugins
 
 services:
@@ -62,7 +62,7 @@ services:
       STRIPE_TEST_SECRET_KEY: ${STRIPE_TEST_SECRET_KEY:-}
     volumes:
       - wp_data:/var/www/html
-      - ./theme:/var/www/html/wp-content/themes/vilaine-cycles
+      - ./Frontend:/var/www/html/wp-content/themes/vilaine-cycles
       - ./mu-plugins:/var/www/html/wp-content/mu-plugins
       - ./sauvegardes:/sauvegardes
       - ./scripts:/scripts:ro
