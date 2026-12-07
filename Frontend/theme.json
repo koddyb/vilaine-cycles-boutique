@@ -1,0 +1,73 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/theme.json",
+	"version": 2,
+	"settings": {
+		"appearanceTools": true,
+		"layout": {
+			"contentSize": "48rem",
+			"wideSize": "75rem"
+		},
+		"color": {
+			"palette": [
+				{
+					"color": "#1e3a4c",
+					"name": "Bleu ardoise",
+					"slug": "ink"
+				},
+				{
+					"color": "#3a7d6b",
+					"name": "Vert Vilaine",
+					"slug": "river"
+				},
+				{
+					"color": "#f2994a",
+					"name": "Orange signal",
+					"slug": "signal"
+				},
+				{
+					"color": "#faf8f4",
+					"name": "Blanc cassé",
+					"slug": "paper"
+				},
+				{
+					"color": "#ffffff",
+					"name": "Blanc",
+					"slug": "white"
+				}
+			]
+		},
+		"typography": {
+			"fluid": true,
+			"fontFamilies": [
+				{
+					"fontFamily": "\"Inter\", \"Segoe UI\", Arial, sans-serif",
+					"name": "Inter",
+					"slug": "body"
+				},
+				{
+					"fontFamily": "\"Barlow Condensed\", \"Arial Narrow\", Impact, sans-serif",
+					"name": "Barlow Condensed",
+					"slug": "display"
+				}
+			]
+		}
+	},
+	"styles": {
+		"color": {
+			"background": "#faf8f4",
+			"text": "#1e3a4c"
+		},
+		"typography": {
+			"fontFamily": "var(--wp--preset--font-family--body)",
+			"fontSize": "1rem",
+			"lineHeight": "1.65"
+		},
+		"elements": {
+			"link": {
+				"color": {
+					"text": "#3a7d6b"
+				}
+			}
+		}
+	}
+}
