@@ -107,6 +107,24 @@ get_header();
 		</div>
 	</section>
 
+	<section class="section rental-section" aria-labelledby="rentals-title">
+		<div class="container">
+			<div class="rental-section__intro">
+				<div>
+					<p class="eyebrow"><?php esc_html_e( 'Envie d’essayer avant d’acheter ?', 'vilaine-cycles' ); ?></p>
+					<h2 id="rentals-title"><?php esc_html_e( 'Votre prochaine balade commence ici.', 'vilaine-cycles' ); ?></h2>
+				</div>
+				<p><?php esc_html_e( 'Réservez un vélo pour une demi-journée de 4 heures ou une journée complète. Choisissez la date et le créneau sur la fiche du vélo.', 'vilaine-cycles' ); ?></p>
+			</div>
+			<?php echo do_shortcode( '[vilaine_rentals limit="3"]' ); ?>
+			<?php
+			$rentals_page_id = (int) get_option( 'vilaine_rentals_page_id' );
+			$rentals_url     = $rentals_page_id ? get_permalink( $rentals_page_id ) : home_url( '/location/' );
+			?>
+			<a class="button button--outline rental-section__link" href="<?php echo esc_url( $rentals_url ); ?>"><?php esc_html_e( 'Voir tous les vélos à louer', 'vilaine-cycles' ); ?></a>
+		</div>
+	</section>
+
 	<section class="section shop-section" aria-labelledby="featured-title">
 		<div class="container">
 			<div class="section-heading">
