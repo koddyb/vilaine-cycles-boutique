@@ -15,6 +15,7 @@ Déjà en place sur `main` : charte graphique (`charte/`), catalogue de 13 produ
 - Node.js avec `npx`, uniquement pour lancer les tests Postman avec newman.
 - Git et un terminal bash.
 - Système : Linux, macOS ou Windows avec WSL 2 (pas Git Bash ni PowerShell).
+- Sous Windows, si un script échoue avec `env: 'bash\r': No such file or directory` : Git pour Windows (`core.autocrlf=true`) a converti les fins de ligne en CRLF au clonage. Le fichier `.gitattributes` l'empêche désormais ; pour réparer un clone existant, lancez dans WSL, à la racine du dépôt, `git config core.autocrlf input`, puis `rm scripts/*.sh .env.example` et `git checkout -- scripts .env.example` (cela écrase vos modifications éventuelles de ces fichiers : mettez-les de côté avant), puis lancez `scripts/init-env.sh` si `.env` n'existe pas encore (le script ne touche pas un `.env` existant).
 
 Rien d'autre à installer : WordPress, WooCommerce et WP-CLI tournent dans les conteneurs. Par défaut, la boutique écoute sur le port 8080 et Mailpit sur le port 8025. Si l'un de ces ports est déjà pris sur votre machine, ajoutez dans votre `.env` `WP_PORT` (et `WP_URL` avec le même port, ex. `http://localhost:8081`) ou `MAILPIT_PORT`, avant de lancer `scripts/install.sh`.
 

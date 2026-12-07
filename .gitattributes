@@ -1,0 +1,9 @@
+# Force LF line endings: shell scripts must run in Docker/WSL even when cloned on Windows.
+* text=auto eol=lf
+*.sh text eol=lf
+
+# Binary files: never convert line endings.
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.gz binary
