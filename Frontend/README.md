@@ -12,6 +12,11 @@ Le service `wordpress` monte ce dossier à `wp-content/themes/vilaine-cycles`. `
 - `functions.php` : prise en charge WordPress/WooCommerce, navigation et conteneurs des pages boutique.
 - `style.css` et `theme.json` : charte Vilaine Cycles, responsive, styles de boutique et palette de blocs.
 - Les fichiers `header.php`, `footer.php`, `page.php`, `single.php`, `index.php` et `404.php` assurent le rendu WordPress général.
+- La location utilise le must-use plugin `mu-plugins/vilaine-rentals.php` et le shortcode `[vilaine_rentals]`. `scripts/seed-catalogue.sh` ajoute les tarifs de démonstration et la page `/location/`.
+
+Les réservations sont par demi-journée (matin 9 h–13 h ou après-midi 14 h–18 h) ou journée complète. Le tarif demi-journée correspond à la moitié du tarif journalier. Les cautions sont facturées au paiement puis remboursées manuellement par le magasin après le retour du vélo. Les tarifs de démonstration sont modifiables dans les données du produit WooCommerce.
+
+Les locations nécessitent la passerelle Stripe activée en mode test par `scripts/setup-vente.sh`. Elles n’utilisent pas la livraison et doivent être placées dans un panier séparé des achats.
 
 Tabula Ecommerce (archive `tabula-ecommerce-1.5.23.zip`) est une extension orientée Elementor/Astra, pas un thème. Le présent frontend reprend la structure de présentation d'une boutique (hero, catégories, produits, réassurance) avec les API natives de WordPress/WooCommerce ; il ne requiert ni l'extension Tabula, ni Elementor, ni Astra.
 
