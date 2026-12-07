@@ -18,6 +18,15 @@ $featured_products = function_exists( 'wc_get_products' )
 	)
 	: array();
 $hero_product = ! empty( $featured_products ) ? $featured_products[0] : null;
+$workshop_products = function_exists( 'wc_get_products' )
+	? wc_get_products(
+		array(
+			'status'   => 'publish',
+			'limit'    => 1,
+			'category' => array( 'atelier' ),
+		)
+	)
+	: array();
 
 $category_details = array(
 	'velos'       => array(
@@ -37,20 +46,20 @@ $category_details = array(
 get_header();
 ?>
 <main id="primary" class="site-main">
-	<section class="container hero" aria-labelledby="hero-title">
+	<section class="hero" aria-labelledby="hero-title">
 		<div class="hero-copy">
-			<p class="eyebrow"><?php esc_html_e( 'Votre magasin de vélos à Rennes', 'vilaine-cycles' ); ?></p>
+			<p class="eyebrow"><?php esc_html_e( 'Vilaine Cycles · Rennes', 'vilaine-cycles' ); ?></p>
 			<h1 id="hero-title"><?php esc_html_e( 'La ville se vit mieux à vélo.', 'vilaine-cycles' ); ?></h1>
-			<p class="hero-lead"><?php esc_html_e( 'Trouvez le vélo qui vous ressemble. Nous vous conseillons et l’ajustons pour vos trajets rennais comme pour vos échappées.', 'vilaine-cycles' ); ?></p>
+			<p class="hero-lead"><?php esc_html_e( 'Le bon vélo, les bons réglages et des conseils de proximité pour prendre la route en toute confiance.', 'vilaine-cycles' ); ?></p>
 			<div class="hero-actions">
-				<a class="button" href="<?php echo esc_url( vilaine_cycles_category_url( 'velos' ) ); ?>"><?php esc_html_e( 'Trouver mon vélo', 'vilaine-cycles' ); ?></a>
-				<a class="button button--outline" href="<?php echo esc_url( vilaine_cycles_category_url( 'atelier' ) ); ?>"><?php esc_html_e( 'Découvrir l’atelier', 'vilaine-cycles' ); ?></a>
+				<a class="button" href="<?php echo esc_url( vilaine_cycles_category_url( 'velos' ) ); ?>"><?php esc_html_e( 'Découvrir les vélos', 'vilaine-cycles' ); ?></a>
+				<a class="button button--outline" href="<?php echo esc_url( vilaine_cycles_category_url( 'accessoires' ) ); ?>"><?php esc_html_e( 'Nos accessoires', 'vilaine-cycles' ); ?></a>
 			</div>
 		</div>
 		<div class="hero-visual">
 			<?php if ( $hero_product ) : ?>
 				<?php echo wp_kses_post( $hero_product->get_image( 'large', array( 'loading' => 'eager', 'fetchpriority' => 'high' ) ) ); ?>
-				<p class="hero-note"><?php echo esc_html( $hero_product->get_name() ); ?></p>
+				<p class="hero-note"><?php esc_html_e( 'Choisi et réglé dans notre atelier rennais', 'vilaine-cycles' ); ?></p>
 			<?php else : ?>
 				<div class="hero-note"><?php esc_html_e( 'Des vélos choisis avec soin, au bord de la Vilaine.', 'vilaine-cycles' ); ?></div>
 			<?php endif; ?>
@@ -124,15 +133,34 @@ get_header();
 		</div>
 	</section>
 
+	<section class="section accessories-section" aria-labelledby="accessories-title">
+		<div class="container">
+			<div class="section-heading">
+				<div>
+					<p class="eyebrow"><?php esc_html_e( 'Les petits plus qui changent tout', 'vilaine-cycles' ); ?></p>
+					<h2 id="accessories-title"><?php esc_html_e( 'Les essentiels pour rouler léger.', 'vilaine-cycles' ); ?></h2>
+				</div>
+				<a class="button button--outline" href="<?php echo esc_url( vilaine_cycles_category_url( 'accessoires' ) ); ?>"><?php esc_html_e( 'Tout voir', 'vilaine-cycles' ); ?></a>
+			</div>
+			<?php echo do_shortcode( '[products limit="4" columns="4" category="accessoires"]' ); ?>
+		</div>
+	</section>
+
 	<section class="section section--white" aria-labelledby="atelier-title">
 		<div class="container">
 			<div class="atelier-panel">
+				<div class="atelier-panel__image">
+					<?php if ( ! empty( $workshop_products ) ) : ?>
+						<?php echo wp_kses_post( $workshop_products[0]->get_image( 'large', array( 'loading' => 'lazy' ) ) ); ?>
+					<?php endif; ?>
+				</div>
 				<div>
 					<p class="eyebrow"><?php esc_html_e( 'L’atelier Vilaine Cycles', 'vilaine-cycles' ); ?></p>
 					<h2 id="atelier-title"><?php esc_html_e( 'Votre vélo mérite un réglage aux petits soins.', 'vilaine-cycles' ); ?></h2>
-					<p><?php esc_html_e( 'Révision, réglages ou réparation : choisissez le forfait adapté et retrouvez notre atelier au 12 quai de la Vilaine, à Rennes.', 'vilaine-cycles' ); ?></p>
+					<p><?php esc_html_e( 'Révision, réglages ou réparation : notre équipe prépare votre vélo pour les trajets du quotidien comme les longues sorties.', 'vilaine-cycles' ); ?></p>
+					<p class="atelier-panel__address"><?php esc_html_e( '12 quai de la Vilaine · 35000 Rennes', 'vilaine-cycles' ); ?></p>
+					<a class="button" href="<?php echo esc_url( vilaine_cycles_category_url( 'atelier' ) ); ?>"><?php esc_html_e( 'Découvrir les forfaits', 'vilaine-cycles' ); ?></a>
 				</div>
-				<a class="button" href="<?php echo esc_url( vilaine_cycles_category_url( 'atelier' ) ); ?>"><?php esc_html_e( 'Voir les forfaits atelier', 'vilaine-cycles' ); ?></a>
 			</div>
 		</div>
 	</section>
