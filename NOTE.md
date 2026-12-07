@@ -11,7 +11,7 @@ Avec Strapi + Flutter, chaque règle de commerce était à modéliser, coder et 
 | Admin prête, rôles Gestionnaire de boutique et Client | Panneau Strapi à personnaliser, permissions route par route |
 | Comptes clients, connexion, mot de passe oublié, « Mon compte » | Écrans Flutter de connexion, gestion du jeton |
 | Médiathèque avec redimensionnement automatique des images | Upload Strapi, puis tailles et cache d'images côté application |
-| Pages et gabarits éditables en blocs (thème TT25) | Écrans codés en widgets, republiés à chaque changement |
+| Pages éditables en blocs (gabarits du thème actif en PHP) | Écrans codés en widgets, republiés à chaque changement |
 | Produits simples et variables (taille de cadre), stock par variation | Content-types produit/variation, relations et calcul du stock à écrire |
 | TVA, zones et tarifs de livraison, seuil de gratuité, codes promo | Logique de calcul du panier à implémenter et tester nous-mêmes |
 | Tunnel de commande, passerelles (virement, Stripe test) | Intégration du SDK de paiement et des webhooks à la main |
