@@ -41,7 +41,16 @@ scripts/restauration.sh            # dernière sauvegarde de sauvegardes/, deman
 
 Collection Postman : `api/boutique.postman_collection.json` (variable `baseUrl`).
 
-> TODO (T-005) : une phrase par requête sur les en-têtes envoyés et reçus.
+Lancement : `npx --yes newman run api/boutique.postman_collection.json` (6 requêtes, 19 tests). Le produit choisi (`productId`), le jeton du panier (`cartToken`) et la commande créée (`orderId`) sont mémorisés dans les variables de collection. Chaque passage crée une commande fictive par virement, « en attente », et retire 1 au stock du produit.
+
+1. **`GET /wp-json/wc/store/v1/products`** : la requête envoie `Accept: application/json` et reçoit `200` avec `Content-Type: application/json`, ainsi que les en-têtes de pagination `X-WP-Total` et `X-WP-TotalPages`. Les prix sont en centimes (`prices.currency_minor_unit` = 2, `price` entier en chaîne), et le test retient l'accessoire simple en stock le moins cher.
+2. **`GET /wp-json/wc/store/v1/cart`** : la requête n'envoie que `Accept` (aucun cookie) ; la réponse `200` porte un en-tête `Cart-Token` (jeton JWT du panier invité), mémorisé dans `cartToken`, ce qui crée un panier neuf à chaque passage.
+3. **`POST /wp-json/wc/store/v1/cart/add-item`** : la requête envoie `Content-Type: application/json` et `Cart-Token: {{cartToken}}` avec le corps `{ "id", "quantity": 1 }`, puis reçoit `201 Created` et le panier mis à jour (le `Cart-Token` renvoyé est conservé s'il change).
+4. **`GET /wp-json/wc/store/v1/cart`** (avec le jeton) : la requête renvoie le même en-tête `Cart-Token`, ce qui retrouve le panier côté serveur ; la réponse `200` contient l'article ajouté (`items_count` = 1).
+5. **`POST /wp-json/wc/store/v1/checkout`** : la requête envoie `Content-Type: application/json` et `Cart-Token` (le jeton remplace l'en-tête `Nonce` exigé quand on passe par les cookies), avec une adresse fictive à Rennes (35000), un e-mail en `.test` et `payment_method: "bacs"` (virement) ; la réponse `200` renvoie `order_id` et le statut `on-hold` (en attente du virement).
+6. **`GET /wp-json/wc/v3/orders`** sans clé : aucun en-tête d'authentification n'est envoyé, et la réponse est `401 Unauthorized` (`woocommerce_rest_cannot_view`), sans aucune commande.
+
+Ce `401` est une bonne nouvelle : la REST API `wc/v3` donne accès aux commandes, aux clients, à leurs adresses et à leurs e-mails, donc à des données personnelles. Elle n'y répond qu'avec une clé API WooCommerce (`ck_…`/`cs_…`, liée à un utilisateur et à des droits de lecture ou d'écriture) ou un utilisateur authentifié qui a les droits suffisants. Un visiteur anonyme ne peut donc rien lire, tandis que la Store API publique ne donne accès qu'au catalogue et à son propre panier.
 
 ## Sauvegarde
 
