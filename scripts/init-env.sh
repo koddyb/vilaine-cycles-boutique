@@ -11,11 +11,12 @@ cd "$ROOT"
 rand() { openssl rand -base64 48 | tr -dc 'A-Za-z0-9' | head -c "$1"; }
 
 umask 077
-awk -v dbp="$(rand 32)" -v rootp="$(rand 32)" -v adminp="$(rand 24)" '
+awk -v dbp="$(rand 32)" -v rootp="$(rand 32)" -v adminp="$(rand 24)" -v webhook="$(openssl rand -hex 32)" '
   /^DB_PASSWORD=$/       { print "DB_PASSWORD=" dbp; next }
   /^DB_ROOT_PASSWORD=$/  { print "DB_ROOT_PASSWORD=" rootp; next }
   /^WP_ADMIN_USER=$/     { print "WP_ADMIN_USER=gerant-vilaine"; next }
   /^WP_ADMIN_PASSWORD=$/ { print "WP_ADMIN_PASSWORD=" adminp; next }
+  /^VILAINE_WC_WEBHOOK_SECRET=$/ { print "VILAINE_WC_WEBHOOK_SECRET=" webhook; next }
   { print }
 ' .env.example > .env
 

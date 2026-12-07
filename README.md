@@ -20,6 +20,25 @@ scripts/install.sh         # première installation : WordPress fr_FR, WooCommer
 
 WP-CLI : `docker compose run --rm cli wp <commande>`.
 
+## Bonus T-010 : livraison offerte et webhook
+
+Un bandeau présent sur toutes les pages lit le seuil dans la méthode « Livraison gratuite » de la zone France ; si elle n’est pas configurée, il affiche le seuil de démonstration de 50 €. Il ne change pas les règles de livraison.
+
+Après l’installation WooCommerce et le lancement du stack, ouvrez un terminal pour le récepteur local (le secret est généré dans `.env` par `scripts/init-env.sh`) :
+
+```sh
+python3 scripts/webhook-receiver.py --host 0.0.0.0
+```
+
+Dans un second terminal, configurez le webhook « order.created » — le script est rejouable — puis créez une commande fictive :
+
+```sh
+scripts/setup-webhook.sh
+scripts/test-webhook.sh
+```
+
+Le récepteur vérifie la signature HMAC WooCommerce et affiche la charge JSON reçue. Le webhook de démonstration est livré immédiatement afin que `test-webhook.sh` affiche son résultat avant de quitter. Gardez-le réservé à l’environnement local de démonstration, utilisez uniquement des données fictives (.test) et n’exposez pas le port 8765 sur un réseau public.
+
 ## Thème Vilaine Cycles
 
 Le thème WooCommerce du magasin se trouve dans [`Frontend/`](Frontend/). Il est monté dans le conteneur comme `wp-content/themes/vilaine-cycles` et activé automatiquement par `scripts/install.sh` et `scripts/restauration.sh`. Il utilise les modèles natifs de WordPress et WooCommerce ; aucun constructeur de page n'est requis.

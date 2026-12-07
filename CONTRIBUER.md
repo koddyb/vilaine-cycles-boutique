@@ -125,7 +125,7 @@ Inscrivez votre prénom dans la case « Qui » (par une PR sur ce fichier ou en 
 
 ### T-010 — Bonus : livraison offerte et webhook
 
-- **Qui : ____**
+- **Qui : MONGUE TEUKEU LEO**
 - **Objectif** : deux bonus du sujet.
   1. Un bandeau « Livraison offerte dès 50 € » affiché sur le site, en moins de 50 lignes.
   2. Un webhook WooCommerce « commande créée » reçu et affiché par un petit script.
@@ -139,7 +139,7 @@ Inscrivez votre prénom dans la case « Qui » (par une PR sur ce fichier ou en 
   - le webhook est créé par un script WP-CLI rejouable ; son secret éventuel vient de `.env`.
 - **Fichiers concernés** : `mu-plugins/` ou un dossier dédié, un script dans `scripts/`, une section du README.
 - **Dépendances** : vente (déjà sur `main`).
-- **Branche proposée** : `feat/bonus-livraison-webhook`.
+- **Branche réalisée** : `feat/bonus-livraison-webhook`.
 
 ## 3. Exigences du sujet pour le groupe
 
