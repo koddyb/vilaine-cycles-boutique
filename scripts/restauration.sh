@@ -42,7 +42,7 @@ fi
 
 log "Reinstall third-party plugins (not versioned)"
 wp plugin install woocommerce create-block-theme --activate
-wp theme activate vilaine-cycles
+wp theme activate vilaine-cycles-classique
 wp language core install fr_FR --activate >/dev/null 2>&1 || true
 wp language plugin install woocommerce fr_FR >/dev/null 2>&1 || true
 
