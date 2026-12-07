@@ -20,6 +20,12 @@ scripts/install.sh         # première installation : WordPress fr_FR, WooCommer
 
 WP-CLI : `docker compose run --rm cli wp <commande>`.
 
+## Thème Vilaine Cycles
+
+Le thème WooCommerce du magasin se trouve dans [`Frontend/`](Frontend/). Il est monté dans le conteneur comme `wp-content/themes/vilaine-cycles` et activé automatiquement par `scripts/install.sh` et `scripts/restauration.sh`. Il utilise les modèles natifs de WordPress et WooCommerce ; aucun constructeur de page n'est requis.
+
+Tabula Ecommerce est une extension WordPress, et non un thème. Le frontend reprend l'organisation de boutique (bannière, catégories, sélection de produits et réassurance) dans un thème autonome, en respectant la charte Vilaine Cycles et le catalogue WooCommerce du dépôt.
+
 ## Reconstruire depuis une sauvegarde
 
 ```sh
