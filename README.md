@@ -184,7 +184,7 @@ grep -nE "sk_test|pk_test|rk_test|sk_live|pk_live|rk_live|whsec_|(ck|cs)_[0-9a-f
 tar -xzOf sauvegardes/demo/medias-2026-12-08.tar.gz | grep -aE "sk_test|pk_test|rk_test|sk_live|pk_live|rk_live|whsec_|(ck|cs)_[0-9a-f]{40}"
 ```
 
-Le contrôle du sujet `git grep -nE "ck_|cs_|password|DB_PASSWORD"` remonte des lignes de `sauvegardes/demo/base-2026-12-08.sql`. Ce sont des fausses alertes, aucune ne contient de secret :
+Le contrôle du sujet `git grep -nE "ck_|cs_|password|DB_PASSWORD"` remonte des lignes de `sauvegardes/demo/base-2026-12-08.sql` et la ligne `Binary file sauvegardes/demo/medias-2026-12-08.tar.gz matches`. Ce sont des fausses alertes, aucune ne contient de secret :
 
 | Motif | Ce qui est trouvé | Pourquoi ce n'est pas un secret |
 |---|---|---|
@@ -192,6 +192,7 @@ Le contrôle du sujet `git grep -nE "ck_|cs_|password|DB_PASSWORD"` remonte des 
 | `cs_` | `saved_cs_client` (lignes `CREATE TABLE` de mysqldump), `woocommerce_bacs_settings`/`woocommerce_bacs_accounts`, `woocommerce_analytics_*`, `stripe_bacs_debit`, `stripe_au_becs_debit` | « ba**cs_** », « analyti**cs_** », « be**cs_** » : virement bancaire et statistiques, pas une clé `cs_` |
 | `password` | `post_password` (colonne des articles), règles de réécriture `lost-password` de « Mon compte », `woocommerce_registration_generate_password`, `woocommerce_myaccount_lost_password_endpoint`, `wc_stripe_express_checkout_password_cleanup_batch`, `api_password` et `sandbox_api_password` (réglages PayPal) | noms d'options et de colonnes ; les deux réglages PayPal sont vides (`s:0:""`) |
 | `DB_PASSWORD` | aucune ligne | le mot de passe de la base n'est jamais dans un export |
+| `ck_` (archive des médias) | `Binary file sauvegardes/demo/medias-2026-12-08.tar.gz matches` : 1 `ck_` dans les octets compressés de l'archive, et 1 dans les octets bruts d'une image (`uploads/2026/12/vtc-1-1-768x768.jpg`) une fois décompressée ; aucun `cs_`, `password` ni `DB_PASSWORD` | ce sont trois octets pris au hasard dans des données binaires ; les 130 fichiers de l'archive sont des images, sauf `uploads/woocommerce_uploads/.htaccess` et `index.html`, sans secret. Vérification : `tar -xzOf sauvegardes/demo/medias-2026-12-08.tar.gz \| grep -aE '(ck\|cs)_[0-9a-f]{40}'` ne renvoie rien |
 
 Le seul compte est l'administrateur `gerant-vilaine`, en `gerant@vilaine-cycles.test`, avec un mot de passe aléatoire que personne ne connaît : `scripts/restauration.sh` le remplace par le `WP_ADMIN_PASSWORD` de votre `.env`.
 
