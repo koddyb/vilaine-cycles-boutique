@@ -52,6 +52,10 @@ defined( 'ABSPATH' ) || exit;
 					<span class="screen-reader-text"><?php esc_html_e( 'Voir le panier', 'vilaine-cycles' ); ?></span>
 					<span class="cart-count"><?php echo esc_html( (string) $cart_count ); ?></span>
 				</a>
+				<a class="account-link" href="<?php echo esc_url( wc_get_page_permalink( 'myaccount' ) ); ?>">
+					<svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.8"></circle><path d="M4.5 20a7.5 7.5 0 0 1 15 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
+					<span class="account-label"><?php esc_html_e( 'Mon compte', 'vilaine-cycles' ); ?></span>
+				</a>
 			<?php endif; ?>
 		</div>
 	</div>
