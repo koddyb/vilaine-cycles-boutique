@@ -81,32 +81,22 @@ Inscrivez votre prénom dans la case « Qui » (par une PR sur ce fichier ou en 
 
 ### T-006 — Sauvegarde de démonstration et restauration sur une stack neuve
 
-- **Qui : ____**
-- **Objectif** : produire une sauvegarde de démonstration versionnée, puis la restaurer sur une stack neuve, **sur la machine d'un autre membre** que celui qui l'a produite.
+- **Qui : koddyb**
+- **Statut** : en attente de la restauration par un autre membre. Sauvegarde livrée (`feat/sauvegarde-demo`) : `sauvegardes/demo/base-2026-12-08.sql` et `sauvegardes/demo/medias-2026-12-08.tar.gz`, sans secret, restaurés sur une stack neuve **sur la machine de koddyb** (preuve dans le README, « Reconstruire depuis une sauvegarde »). La partie 7.3 du sujet exige qu'un autre membre la rejoue sur sa propre machine : suivez « Restaurer la démo sur votre machine » ci-dessous, puis inscrivez votre nom et la date à la ligne « Restauration par un autre membre » du README.
 - **Partie du sujet** : sauvegarde et restauration (partie 7).
-- **Critères vérifiables** :
-  - `scripts/sauvegarde.sh demo` produit `sauvegardes/demo/base-AAAA-MM-JJ.sql` et `sauvegardes/demo/medias-AAAA-MM-JJ.tar.gz` ;
-  - un autre membre clone le dépôt, crée son `.env`, lance `scripts/restauration.sh sauvegardes/demo/base-AAAA-MM-JJ.sql` et obtient la boutique complète (produits, images, pages) ;
-  - après la restauration, le mot de passe administrateur est celui de la base importée, pas celui de votre `.env`. Réinitialisez-le sans le taper dans la ligne de commande (il resterait dans l'historique du shell) : `docker compose run --rm cli wp user update <identifiant WP_ADMIN_USER de votre .env> --prompt=user_pass` (sans `-T` : WP-CLI vous demande le mot de passe au clavier). La saisie s'affiche à l'écran : pas de capture ni de partage d'écran à ce moment ;
-  - le README contient un paragraphe sur la sauvegarde nocturne (tâche cron) et la copie vers un stockage distant (jamais seulement sur le disque du site).
-- **⚠ BLOQUANT avant tout commit de la sauvegarde** :
-  - la base contient la **clé secrète Stripe de test** (réglages de l'extension Stripe), les éventuelles clés API REST WooCommerce (`ck_`/`cs_`) et les webhooks de test. La sauvegarde de démo versionnée doit en être purgée, ainsi que de tout compte réel ;
-  - le compte administrateur de la sauvegarde de démo doit avoir un **mot de passe de démo**, pas le vôtre : son empreinte (hash) serait versionnée avec la base. Changez-le avant l'export (même commande `--prompt=user_pass` que ci-dessus ; la saisie s'affiche à l'écran : pas de capture ni de partage d'écran à ce moment) ;
-  - la purge se fait **dans la base, avant l'export**, jamais en modifiant le fichier SQL :
-    1. `docker compose run --rm -T cli wp option delete woocommerce_stripe_settings` ;
-    2. clés API REST : WooCommerce › Réglages › Avancé › API REST › « Révoquer » sur chaque clé ;
-    3. webhooks de test : `docker compose run --rm -T cli wp wc webhook list --user=<identifiant WP_ADMIN_USER de votre .env>`, puis `docker compose run --rm -T cli wp wc webhook delete <id> --force=true --user=<identifiant WP_ADMIN_USER de votre .env>` pour chacun ;
-    4. passez le compte administrateur sur le mot de passe de démo : `docker compose run --rm cli wp user update <identifiant WP_ADMIN_USER de votre .env> --prompt=user_pass` ;
-    5. `scripts/sauvegarde.sh demo` ;
-    6. rejouez `scripts/setup-vente.sh` pour remettre Stripe sur votre propre stack ;
-    7. remettez votre propre mot de passe administrateur (même commande `--prompt=user_pass`), sinon le `WP_ADMIN_PASSWORD` de votre `.env` ne fonctionne plus ;
-  - vérifiez avant commit : `grep -nE "sk_test|pk_test|rk_test|whsec_|(ck|cs)_[0-9a-f]{40}" sauvegardes/demo/*.sql` et `tar -xzOf sauvegardes/demo/medias-AAAA-MM-JJ.tar.gz | grep -aE "sk_test|pk_test|rk_test|whsec_"` ne doivent rien renvoyer (si le `.sql` est compressé, utilisez `zgrep`). Le motif `(ck|cs)_[0-9a-f]{40}` vise les vraies clés : un simple `ck_` trouverait aussi `_stock_status`. Le `git grep` du sujet (`ck_|cs_|password|DB_PASSWORD`) **ne détecte pas** les préfixes Stripe ;
-  - après le commit, rejouez le `git grep -nE "ck_|cs_|password|DB_PASSWORD"` du sujet : il remontera des lignes de `sauvegardes/demo/` (`_stock_status` sur les produits, noms d'options contenant `password`…). Justifiez chacune dans la PR (fausse alerte, aucun secret) ;
-  - `scripts/restauration.sh` devra aussi réinstaller l'extension `woocommerce-gateway-stripe` (aujourd'hui il ne réinstalle que WooCommerce et Create Block Theme) : ce fichier est protégé, ne le modifiez qu'avec l'accord du responsable du dépôt ;
-  - le changement d'adresse se fait toujours par `wp search-replace`, **jamais** en modifiant le fichier SQL (données sérialisées).
-- **Fichiers concernés** : `scripts/sauvegarde.sh`, `scripts/restauration.sh`, `sauvegardes/demo/`, `README.md` (paragraphe sauvegarde). `scripts/restauration.sh`, `sauvegardes/`, `docker-compose.yml`, `.gitignore` et `scripts/_lib.sh` sont **protégés** : modification seulement avec l'accord du responsable du dépôt.
-- **Dépendances** : catalogue et vente (déjà sur `main`) ; idéalement après T-004, pour que la sauvegarde contienne une commande.
-- **Branche proposée** : `feat/sauvegarde-demo`.
+- **Restaurer la démo sur votre machine** (clone neuf, Docker) :
+  1. `scripts/init-env.sh` ;
+  2. `scripts/restauration.sh --yes sauvegardes/demo/base-2026-12-08.sql` : importe la base, extrait les médias, change l'adresse par `wp search-replace` si besoin, réinstalle WooCommerce, Create Block Theme et WooCommerce Stripe Gateway, active le thème `vilaine-cycles`, et remet le mot de passe administrateur depuis le `WP_ADMIN_PASSWORD` de votre `.env` (jamais affiché ni tapé en ligne de commande) ;
+  3. `scripts/setup-vente.sh` pour remettre vos clés Stripe de test (la démo n'en contient aucune) ;
+  4. pour répéter sans écraser votre base de travail : `docker compose stop`, puis `COMPOSE_PROJECT_NAME=vilaine-restore scripts/restauration.sh --yes …` (volumes séparés), et enfin `docker compose up -d`.
+- **Refaire la sauvegarde de démo** (jamais sur votre base de travail) :
+  1. exportez votre stack sans la modifier : `scripts/sauvegarde.sh` (non versionné) ;
+  2. `docker compose stop`, puis restaurez cet export sur un projet jetable : `COMPOSE_PROJECT_NAME=vilaine-demo scripts/restauration.sh --yes sauvegardes/base-AAAA-MM-JJ.sql` ;
+  3. purgez **dans la base de ce projet**, jamais dans le fichier SQL : options `%stripe%` (clés, compte, caches), table `wp_woocommerce_api_keys` (clés REST), table `wp_wc_webhooks`, sessions WooCommerce et `session_tokens`, transients, comptes dont l'e-mail n'est pas en `*.test`, e-mails d'administration en `*.test`, puis mot de passe administrateur aléatoire (`wp_set_password(wp_generate_password(40))` dans un `wp eval`, jamais affiché) ;
+  4. `COMPOSE_PROJECT_NAME=vilaine-demo scripts/sauvegarde.sh demo` : le script refuse d'écrire et supprime les fichiers s'il trouve `sk_`/`pk_`/`rk_`/`whsec_` ou une clé `ck_`/`cs_` ;
+  5. justifiez les fausses alertes du `git grep -nE "ck_|cs_|password|DB_PASSWORD"` (tableau dans le README, section « Sauvegarde ») ;
+  6. supprimez le projet jetable (`COMPOSE_PROJECT_NAME=vilaine-demo docker compose down -v`, après avoir vérifié le nom du projet) et l'export brut, puis `docker compose up -d`.
+- **Fichiers** : `scripts/sauvegarde.sh`, `scripts/restauration.sh`, `sauvegardes/demo/`, `README.md` (protégés : `scripts/restauration.sh`, `sauvegardes/`, accord du responsable du dépôt donné).
 
 ### T-009 — README final
 
