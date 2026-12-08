@@ -1,0 +1,87 @@
+<!-- wp:template-part {"slug":"header","area":"header","tagName":"header"} /-->
+
+<!-- wp:group {"tagName":"main","style":{"spacing":{"padding":{"top":"var:preset|spacing|40","left":"var:preset|spacing|40","right":"var:preset|spacing|40"}}},"layout":{"type":"constrained"}} -->
+<main class="wp-block-group" style="padding-top:var(--wp--preset--spacing--40);padding-right:var(--wp--preset--spacing--40);padding-left:var(--wp--preset--spacing--40)">
+	<!-- wp:woocommerce/breadcrumbs {"align":"wide"} /-->
+
+	<!-- wp:query-title {"type":"archive","showPrefix":false,"align":"wide"} /-->
+
+	<!-- wp:term-description {"align":"wide"} /-->
+
+	<!-- wp:woocommerce/store-notices {"align":"wide"} /-->
+
+	<!-- wp:columns {"align":"wide","style":{"spacing":{"blockGap":{"left":"var:preset|spacing|50","top":"var:preset|spacing|50"}}}} -->
+	<div class="wp-block-columns alignwide">
+		<!-- wp:column {"width":"75%"} -->
+		<div class="wp-block-column" style="flex-basis:75%">
+			<!-- wp:group {"layout":{"type":"flex","flexWrap":"wrap","justifyContent":"space-between"}} -->
+			<div class="wp-block-group">
+				<!-- wp:woocommerce/product-results-count /-->
+
+				<!-- wp:woocommerce/catalog-sorting /-->
+			</div>
+			<!-- /wp:group -->
+
+			<!-- wp:woocommerce/product-collection {"queryId":0,"query":{"woocommerceAttributes":[],"woocommerceStockStatus":["instock","outofstock","onbackorder"],"taxQuery":{},"isProductCollectionBlock":true,"perPage":10,"pages":0,"offset":0,"postType":"product","order":"asc","orderBy":"title","author":"","search":"","exclude":[],"sticky":"","inherit":true},"tagName":"div","dimensions":{"widthType":"fill","fixedWidth":""},"displayLayout":{"type":"flex","columns":3,"shrinkColumns":true},"convertedFromProducts":false,"queryContextIncludes":["collection"]} -->
+			<div class="wp-block-woocommerce-product-collection">
+				<!-- wp:woocommerce/product-template -->
+					<!-- wp:woocommerce/product-image {"showSaleBadge":false,"imageSizing":"thumbnail","isDescendentOfQueryLoop":true} -->
+						<!-- wp:woocommerce/product-sale-badge {"isDescendentOfQueryLoop":true,"align":"right"} /-->
+					<!-- /wp:woocommerce/product-image -->
+
+					<!-- wp:post-terms {"term":"product_cat"} /-->
+
+					<!-- wp:post-title {"level":2,"isLink":true,"__woocommerceNamespace":"woocommerce/product-collection/product-title"} /-->
+
+					<!-- wp:woocommerce/product-price {"isDescendentOfQueryLoop":true} /-->
+
+					<!-- wp:woocommerce/product-button {"isDescendentOfQueryLoop":true} /-->
+				<!-- /wp:woocommerce/product-template -->
+
+				<!-- wp:query-pagination {"layout":{"type":"flex","justifyContent":"center"}} -->
+					<!-- wp:query-pagination-previous /-->
+
+					<!-- wp:query-pagination-numbers /-->
+
+					<!-- wp:query-pagination-next /-->
+				<!-- /wp:query-pagination -->
+
+				<!-- wp:woocommerce/product-collection-no-results -->
+					<!-- wp:group {"layout":{"type":"flex","orientation":"vertical","justifyContent":"center","flexWrap":"wrap"}} -->
+					<div class="wp-block-group">
+						<!-- wp:pattern {"slug":"woocommerce/no-products-found-clear-filters"} /-->
+					</div>
+					<!-- /wp:group -->
+				<!-- /wp:woocommerce/product-collection-no-results -->
+			</div>
+			<!-- /wp:woocommerce/product-collection -->
+		</div>
+		<!-- /wp:column -->
+
+		<!-- wp:column {"width":"25%"} -->
+		<div class="wp-block-column" style="flex-basis:25%">
+			<!-- wp:group {"tagName":"aside","className":"is-style-vc-card","style":{"spacing":{"blockGap":"0.75rem"}},"layout":{"type":"default"}} -->
+			<aside class="wp-block-group is-style-vc-card">
+				<!-- wp:heading {"level":2} -->
+				<h2 class="wp-block-heading">Rayons</h2>
+				<!-- /wp:heading -->
+
+				<!-- wp:woocommerce/product-categories {"hasCount":true,"hasEmpty":false,"isHierarchical":true} /-->
+
+				<!-- wp:heading {"level":2} -->
+				<h2 class="wp-block-heading">Besoin d’un conseil ?</h2>
+				<!-- /wp:heading -->
+
+				<!-- wp:paragraph -->
+				<p>Passez au magasin, quai de la Vilaine : nous vous aidons à choisir la bonne taille et nous ajustons votre vélo en atelier.</p>
+				<!-- /wp:paragraph -->
+			</aside>
+			<!-- /wp:group -->
+		</div>
+		<!-- /wp:column -->
+	</div>
+	<!-- /wp:columns -->
+</main>
+<!-- /wp:group -->
+
+<!-- wp:template-part {"slug":"footer","area":"footer","tagName":"footer"} /-->
