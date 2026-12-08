@@ -1,0 +1,115 @@
+<!-- wp:template-part {"slug":"header","area":"header","tagName":"header"} /-->
+
+<!-- wp:group {"tagName":"main","style":{"spacing":{"margin":{"top":"0"},"blockGap":"var:preset|spacing|60"}},"layout":{"type":"constrained"}} -->
+<main class="wp-block-group" style="margin-top:0">
+	<!-- wp:pattern {"slug":"vilaine-cycles/hero"} /-->
+
+	<!-- wp:group {"tagName":"section","align":"wide","style":{"spacing":{"padding":{"left":"var:preset|spacing|40","right":"var:preset|spacing|40"}}},"layout":{"type":"default"}} -->
+	<section class="wp-block-group alignwide" style="padding-right:var(--wp--preset--spacing--40);padding-left:var(--wp--preset--spacing--40)">
+		<!-- wp:heading {"level":2} -->
+		<h2 class="wp-block-heading">Notre sélection</h2>
+		<!-- /wp:heading -->
+
+		<!-- wp:paragraph -->
+		<p>Les vélos que nous conseillons le plus souvent en ce moment, testés sur les pavés rennais.</p>
+		<!-- /wp:paragraph -->
+
+		<!-- wp:woocommerce/product-collection {"queryId":1,"query":{"perPage":3,"pages":1,"offset":0,"postType":"product","order":"asc","orderBy":"title","search":"","exclude":[],"inherit":false,"taxQuery":{},"isProductCollectionBlock":true,"featured":true,"woocommerceOnSaleStatus":false,"woocommerceStockStatus":["instock","outofstock","onbackorder"],"woocommerceAttributes":[],"woocommerceHandPickedProducts":[]},"tagName":"div","displayLayout":{"type":"flex","columns":3,"shrinkColumns":true},"dimensions":{"widthType":"fill"},"collection":"woocommerce/product-collection/featured","hideControls":["inherit","featured"],"queryContextIncludes":["collection"]} -->
+		<div class="wp-block-woocommerce-product-collection">
+			<!-- wp:woocommerce/product-template -->
+				<!-- wp:woocommerce/product-image {"showSaleBadge":false,"imageSizing":"thumbnail","isDescendentOfQueryLoop":true} -->
+					<!-- wp:woocommerce/product-sale-badge {"isDescendentOfQueryLoop":true,"align":"right"} /-->
+				<!-- /wp:woocommerce/product-image -->
+
+				<!-- wp:post-title {"level":3,"isLink":true,"__woocommerceNamespace":"woocommerce/product-collection/product-title"} /-->
+
+				<!-- wp:woocommerce/product-price {"isDescendentOfQueryLoop":true} /-->
+
+				<!-- wp:woocommerce/product-button {"isDescendentOfQueryLoop":true} /-->
+			<!-- /wp:woocommerce/product-template -->
+		</div>
+		<!-- /wp:woocommerce/product-collection -->
+	</section>
+	<!-- /wp:group -->
+
+	<!-- wp:group {"tagName":"section","align":"wide","style":{"spacing":{"padding":{"left":"var:preset|spacing|40","right":"var:preset|spacing|40"}}},"layout":{"type":"default"}} -->
+	<section class="wp-block-group alignwide" style="padding-right:var(--wp--preset--spacing--40);padding-left:var(--wp--preset--spacing--40)">
+		<!-- wp:heading {"level":2} -->
+		<h2 class="wp-block-heading">Nos rayons</h2>
+		<!-- /wp:heading -->
+
+		<!-- wp:columns {"style":{"spacing":{"blockGap":{"left":"var:preset|spacing|30","top":"var:preset|spacing|30"}}}} -->
+		<div class="wp-block-columns">
+			<!-- wp:column -->
+			<div class="wp-block-column">
+				<!-- wp:group {"className":"is-style-vc-card","style":{"spacing":{"blockGap":"0.75rem"}},"layout":{"type":"default"}} -->
+				<div class="wp-block-group is-style-vc-card">
+					<!-- wp:heading {"level":3} -->
+					<h3 class="wp-block-heading">Vélos</h3>
+					<!-- /wp:heading -->
+
+					<!-- wp:paragraph -->
+					<p>Ville, électrique, VTC, route et enfant : nous vous aidons à choisir la bonne taille.</p>
+					<!-- /wp:paragraph -->
+
+					<!-- wp:paragraph -->
+					<p><a href="/?product_cat=velos">Voir les vélos</a></p>
+					<!-- /wp:paragraph -->
+				</div>
+				<!-- /wp:group -->
+			</div>
+			<!-- /wp:column -->
+
+			<!-- wp:column -->
+			<div class="wp-block-column">
+				<!-- wp:group {"className":"is-style-vc-card","style":{"spacing":{"blockGap":"0.75rem"}},"layout":{"type":"default"}} -->
+				<div class="wp-block-group is-style-vc-card">
+					<!-- wp:heading {"level":3} -->
+					<h3 class="wp-block-heading">Accessoires</h3>
+					<!-- /wp:heading -->
+
+					<!-- wp:paragraph -->
+					<p>Casques, antivols, éclairages et bagagerie pour rouler en sécurité au quotidien.</p>
+					<!-- /wp:paragraph -->
+
+					<!-- wp:paragraph -->
+					<p><a href="/?product_cat=accessoires">Voir les accessoires</a></p>
+					<!-- /wp:paragraph -->
+				</div>
+				<!-- /wp:group -->
+			</div>
+			<!-- /wp:column -->
+
+			<!-- wp:column -->
+			<div class="wp-block-column">
+				<!-- wp:group {"className":"is-style-vc-card","style":{"spacing":{"blockGap":"0.75rem"}},"layout":{"type":"default"}} -->
+				<div class="wp-block-group is-style-vc-card">
+					<!-- wp:heading {"level":3} -->
+					<h3 class="wp-block-heading">Atelier</h3>
+					<!-- /wp:heading -->
+
+					<!-- wp:paragraph -->
+					<p>Révision, réglage et réparation dans notre atelier, quai de la Vilaine.</p>
+					<!-- /wp:paragraph -->
+
+					<!-- wp:paragraph -->
+					<p><a href="/?product_cat=atelier">Voir les forfaits atelier</a></p>
+					<!-- /wp:paragraph -->
+				</div>
+				<!-- /wp:group -->
+			</div>
+			<!-- /wp:column -->
+		</div>
+		<!-- /wp:columns -->
+	</section>
+	<!-- /wp:group -->
+
+	<!-- wp:group {"align":"wide","style":{"spacing":{"padding":{"left":"var:preset|spacing|40","right":"var:preset|spacing|40"}}},"layout":{"type":"default"}} -->
+	<div class="wp-block-group alignwide" style="padding-right:var(--wp--preset--spacing--40);padding-left:var(--wp--preset--spacing--40)">
+		<!-- wp:pattern {"slug":"vilaine-cycles/reassurance"} /-->
+	</div>
+	<!-- /wp:group -->
+</main>
+<!-- /wp:group -->
+
+<!-- wp:template-part {"slug":"footer","area":"footer","tagName":"footer"} /-->
