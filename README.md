@@ -62,11 +62,32 @@ Tabula Ecommerce est une extension WordPress, et non un thème. Le frontend repr
 ## Reconstruire depuis une sauvegarde
 
 ```sh
-scripts/init-env.sh
-scripts/restauration.sh            # dernière sauvegarde de sauvegardes/, demande confirmation
+scripts/init-env.sh                                              # .env de votre machine (jamais versionné)
+scripts/restauration.sh --yes sauvegardes/demo/base-2026-12-08.sql   # base + médias du même jour
+scripts/setup-vente.sh                                           # remet vos clés Stripe de test depuis .env
 ```
 
-> TODO (T-006) : captures et preuve de la restauration rejouée sur une autre machine.
+Sans argument, `scripts/restauration.sh` prend la sauvegarde la plus récente de `sauvegardes/` et demande confirmation (`--yes` la saute). Il :
+
+1. démarre la stack, importe la base (`wp db import`) et extrait les médias (`medias-AAAA-MM-JJ.tar.gz`) dans `wp-content/uploads` ;
+2. change l'adresse avec `wp search-replace` si elle diffère de `WP_URL` — **jamais** en modifiant le fichier SQL, qui contient des données sérialisées dont la longueur est comptée ;
+3. réinstalle les extensions non versionnées (WooCommerce, Create Block Theme, WooCommerce Stripe Gateway) et active le thème en blocs `vilaine-cycles` ;
+4. remet le mot de passe administrateur depuis `WP_ADMIN_PASSWORD` de votre `.env` (passé en variable d'environnement, jamais affiché ni écrit dans une commande) : connectez-vous avec l'identifiant affiché par le script et votre `WP_ADMIN_PASSWORD`.
+
+La sauvegarde de démonstration ne contient **aucune clé** : Stripe est installé mais sans clés tant que `scripts/setup-vente.sh` n'a pas été lancé.
+
+Répétition sans toucher à votre base de travail : un projet Compose séparé a ses propres volumes.
+
+```sh
+docker compose stop                                              # libère les ports 8080/8025 (sans -v)
+COMPOSE_PROJECT_NAME=vilaine-restore scripts/restauration.sh --yes sauvegardes/demo/base-2026-12-08.sql
+COMPOSE_PROJECT_NAME=vilaine-restore docker compose down -v      # supprime SEULEMENT les volumes de la répétition
+docker compose up -d                                             # relance la boutique de travail
+```
+
+Preuve (8/12/2026, projet Compose neuf `vilaine-t006b`, volumes vides) : `scripts/restauration.sh --yes sauvegardes/demo/base-2026-12-08.sql` → boutique `/` et `/boutique/` en 200, Store API `/wp-json/wc/store/v1/products` en 200 avec 13 produits qui ont tous leur image (image servie en 200), `/wp-json/wc/v3/orders` en 401, connexion administrateur avec le `WP_ADMIN_PASSWORD` du `.env`, WooCommerce Stripe Gateway actif, thème `vilaine-cycles` actif, 0 erreur PHP dans les journaux. Cette preuve a été faite sur la machine du responsable du dépôt (koddyb) ; la partie 7.3 du sujet demande qu'un **autre membre** rejoue la restauration sur sa propre machine.
+
+Restauration par un autre membre : <nom>, <date> — à compléter.
 
 ## Captures
 
@@ -112,7 +133,68 @@ Ce `401` est une bonne nouvelle : la REST API `wc/v3` donne accès aux commandes
 
 ## Sauvegarde
 
-> TODO (T-006) : tâche cron nocturne, stockage distant, comparaison avec UpdraftPlus.
+```sh
+scripts/sauvegarde.sh            # sauvegardes/base-AAAA-MM-JJ.sql + medias-AAAA-MM-JJ.tar.gz (non versionnés)
+scripts/sauvegarde.sh demo       # sauvegardes/demo/ (versionné) : refuse d'écrire s'il trouve une clé
+```
+
+La base (`wp db export`) contient produits, commandes, pages et réglages ; l'archive des médias contient `wp-content/uploads` (images produits, logo), sans les journaux WooCommerce (`uploads/wc-logs`, qui peuvent contenir e-mails et erreurs de paiement). Le cœur WordPress et les extensions ne sont pas sauvegardés : ils se réinstallent.
+
+### Sauvegarde nocturne (cron)
+
+Sur le serveur, une tâche cron lance la sauvegarde chaque nuit à 3 h, puis copie le résultat **hors de la machine du site** : un disque qui casse, un serveur piraté ou supprimé emporte avec lui les sauvegardes qui y sont stockées.
+
+```cron
+# crontab -e (utilisateur qui lance Docker)
+0 3 * * * cd /srv/vilaine-cycles && scripts/sauvegarde.sh nuit >> /var/log/vilaine-sauvegarde.log 2>&1 && rclone copy sauvegardes/nuit distant:vilaine-cycles/sauvegardes && find sauvegardes/nuit -mtime +7 -delete
+```
+
+- `rclone copy … distant:…` envoie les fichiers vers un stockage distant configuré une fois avec `rclone config` (bucket S3 compatible, OVH Object Storage, Google Drive, ou un autre serveur en SFTP). Les identifiants restent dans la configuration rclone du serveur, jamais dans ce dépôt ;
+- le stockage distant garde 30 jours (règle de cycle de vie du bucket), le serveur seulement 7 (`find -mtime +7 -delete`) ;
+- la base contient des données personnelles (clients, commandes) : bucket privé, chiffré (`rclone` crypt ou chiffrement côté stockage) ;
+- une sauvegarde n'est fiable qu'une fois restaurée : on rejoue `scripts/restauration.sh` sur une stack séparée (voir ci-dessus) au moins une fois par mois.
+
+### Pourquoi pas UpdraftPlus ?
+
+| | Scripts du dépôt (`wp db export` + `tar`) | UpdraftPlus (extension) |
+|---|---|---|
+| Installation | rien à installer, WP-CLI dans Docker | extension à installer et tenir à jour dans WordPress |
+| Planification | cron du serveur, indépendant de WordPress | WP-Cron : ne part que si le site reçoit des visites |
+| Stockage distant | tout ce que gère `rclone` | Google Drive, Dropbox, S3… (certains en version payante) |
+| Restauration | une commande, sur n'importe quelle machine avec Docker, adresse changée par `wp search-replace` | depuis l'administration d'un WordPress déjà installé ; migration vers une autre adresse en version payante |
+| Versionnable, rejouable | oui (scripts dans Git, testés) | non : réglages dans la base, clics dans l'administration |
+| Public visé | développeur, serveur avec accès SSH | client sur un hébergement mutualisé sans SSH ni cron |
+
+Testé le 08/12/2026 sur une stack jetable (projet Compose `vilaine-updraft`, restauré depuis `sauvegardes/demo/`, puis supprimé) avec UpdraftPlus 1.26.17, version gratuite :
+
+- **pas de commande WP-CLI** dans la version gratuite (`wp updraftplus` n'existe pas) : la sauvegarde se lance depuis l'administration (« Sauvegarder maintenant ») ou par WP-Cron (ici en déclenchant le hook `updraft_backup_all` avec `wp eval`) ;
+- **ce qu'elle produit** : 51 Mo en 20 s dans `wp-content/updraft/` : base compressée (`-db.gz`, 150 Ko), `uploads` (10 Mo), extensions (27 Mo), thèmes (14 Mo), `mu-plugins` et « autres », plus un journal. Elle sauvegarde aussi les extensions et les thèmes, que nos scripts réinstallent ;
+- **ce qu'elle fait de moins** : aucune planification par défaut (« manuelle ») et, une fois planifiée, elle dépend de WP-Cron donc des visites ; stockage **local par défaut** (« No remote despatch » dans le journal), dans le même volume que le site, donc perdu avec lui tant qu'aucun stockage distant n'est configuré ; restauration depuis l'administration d'un WordPress qui fonctionne avec UpdraftPlus installé, donc **inutilisable si WordPress ne démarre plus** (base corrompue, extension qui plante, serveur perdu), alors que `scripts/restauration.sh` part de zéro avec Docker.
+
+Choix du projet : les scripts, rejouables et vérifiables depuis le dépôt. Sur un hébergement mutualisé sans accès SSH (voir cPanel), UpdraftPlus avec copie vers un stockage distant reste la solution la plus simple pour le client.
+
+### Sauvegarde de démonstration sans secret
+
+`sauvegardes/demo/` est versionné : la base a d'abord été restaurée sur un projet Compose jetable, **purgée dans la base** (jamais dans le fichier SQL), puis exportée par `scripts/sauvegarde.sh demo` : options Stripe supprimées (clés, compte, caches), clés API REST et webhooks supprimés, sessions vidées, comptes non fictifs supprimés, e-mails en `*.test`, mot de passe administrateur remplacé par un mot de passe aléatoire jamais affiché. La base de travail n'a jamais été importée ni purgée.
+
+Contrôles avant commit (aucun résultat attendu) :
+
+```sh
+grep -nE "sk_test|pk_test|rk_test|sk_live|pk_live|rk_live|whsec_|(ck|cs)_[0-9a-f]{40}" sauvegardes/demo/*.sql
+tar -xzOf sauvegardes/demo/medias-2026-12-08.tar.gz | grep -aE "sk_test|pk_test|rk_test|sk_live|pk_live|rk_live|whsec_|(ck|cs)_[0-9a-f]{40}"
+```
+
+Le contrôle du sujet `git grep -nE "ck_|cs_|password|DB_PASSWORD"` remonte des lignes de `sauvegardes/demo/base-2026-12-08.sql` et la ligne `Binary file sauvegardes/demo/medias-2026-12-08.tar.gz matches`. Ce sont des fausses alertes, aucune ne contient de secret :
+
+| Motif | Ce qui est trouvé | Pourquoi ce n'est pas un secret |
+|---|---|---|
+| `ck_` | `_stock_status`, `stock_status`, `stock_quantity`, `order_stock_reduced`, `wp_wc_stock_notifications`, `wp_wc_stock_notificationmeta`, `woocommerce_*_stock_*` (format, alertes, réservation, notifications), `taxonomy_term_id_in_stock_product_or_parent_id` ; `wp_dashboard_quick_press_last_post_id` ; `woocommerce_feature_block_email_editor_enabled`, `woocommerce_feature_block_editor_unified_assets_enabled`, `_transient_wp_core_block_css_files` ; `woocommerce_downloads_redirect_fallback_allowed` ; `jetpack_v2_heartbeat`, `jetpack_clean_nonces` (tâches WP-Cron), `jetpack_connection_active_plugins`, `_transient_jetpack_autoloader_plugin_paths` ; `wc_stripe_option_lock_cleanup`, `action_scheduler_lock_async` ; `hack_file` ; `default_pingback_flag` | « sto**ck_** », « qui**ck_** », « blo**ck_** », « fallba**ck_** », « jetpa**ck_** » (bibliothèque de connexion livrée avec WooCommerce), « lo**ck_** », « ha**ck_** », « pingba**ck_** » : stock, brouillon rapide, éditeur en blocs, verrous de tâches et réglages WordPress, pas une clé `ck_` (une vraie clé fait 40 caractères hexadécimaux après `ck_`, et la table des clés API est vide) |
+| `cs_` | `saved_cs_client` (lignes `CREATE TABLE` de mysqldump), `woocommerce_bacs_settings`/`woocommerce_bacs_accounts`, `woocommerce_analytics_*`, `stripe_bacs_debit`, `stripe_au_becs_debit` | « ba**cs_** », « analyti**cs_** », « be**cs_** » : virement bancaire et statistiques, pas une clé `cs_` |
+| `password` | `post_password` (colonne des articles), règles de réécriture `lost-password` de « Mon compte », `woocommerce_registration_generate_password`, `woocommerce_myaccount_lost_password_endpoint`, `wc_stripe_express_checkout_password_cleanup_batch`, `api_password` et `sandbox_api_password` (réglages PayPal) | noms d'options et de colonnes ; les deux réglages PayPal sont vides (`s:0:""`) |
+| `DB_PASSWORD` | aucune ligne | le mot de passe de la base n'est jamais dans un export |
+| `ck_` (archive des médias) | `Binary file sauvegardes/demo/medias-2026-12-08.tar.gz matches` : 1 `ck_` dans les octets compressés de l'archive, et 1 dans les octets bruts d'une image (`uploads/2026/12/vtc-1-1-768x768.jpg`) une fois décompressée ; aucun `cs_`, `password` ni `DB_PASSWORD` | ce sont trois octets pris au hasard dans des données binaires ; les 130 fichiers de l'archive sont des images, sauf `uploads/woocommerce_uploads/.htaccess` et `index.html`, sans secret. Vérification : `tar -xzOf sauvegardes/demo/medias-2026-12-08.tar.gz \| grep -aE '(ck\|cs)_[0-9a-f]{40}'` ne renvoie rien |
+
+Le seul compte est l'administrateur `gerant-vilaine`, en `gerant@vilaine-cycles.test`, avec un mot de passe aléatoire que personne ne connaît : `scripts/restauration.sh` le remplace par le `WP_ADMIN_PASSWORD` de votre `.env`.
 
 ## Sécurité
 
